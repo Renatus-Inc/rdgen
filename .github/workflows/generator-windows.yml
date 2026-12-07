@@ -785,7 +785,16 @@ jobs:
         run: |
           mv ./SignOutput/rustdesk.msi "./SignOutput/${{ env.filename }}.msi" || echo "rustdesk"
 
+      - name: Upload Build Artifacts for Local Delivery
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-windows-client
+          path: |
+            ./SignOutput/*.exe
+            ./SignOutput/*.msi
+     
       - name: send file to rdgen server
+        continue-on-error: true
         if: ${{ env.rdgen == 'true' }}
         uses: nick-fields/retry@v4
         with:
@@ -798,6 +807,7 @@ jobs:
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" ${{ secrets.GENURL }}/save_custom_client || true
 
       - name: send file to api server
+        continue-on-error: true
         if: ${{ env.rdgen == 'false' }}
         uses: nick-fields/retry@v4
         with:
@@ -809,8 +819,53 @@ jobs:
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" ${{ env.apiServer }}/api/save_custom_client
             curl -i -X POST -H "Content-Type: multipart/form-data" -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" ${{ env.apiServer }}/api/save_custom_client || true
 
-  cleanup:
+  deliver-to-local-server:
     needs: [build-for-windows-flutter]
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Download Encrypted Secrets
+        uses: actions/download-artifact@v8
+        with:
+          name: encrypted-secrets-zip
+
+      - name: Load Secrets
+        uses: ./.github/actions/decrypt-secrets
+        with:
+          zip_password: ${{ secrets.ZIP_PASSWORD }}
+
+      - name: Download Compiled Client
+        uses: actions/download-artifact@v8
+        with:
+          name: compiled-windows-client
+          path: ./SignOutput
+
+      - name: Push Client to Local Server
+        shell: bash
+        run: |
+          if [ "${{ env.rdgen }}" == "true" ]; then
+            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
+              -F "file=@./SignOutput/${{ env.filename }}.exe" \
+              -F "uuid=${{ env.uuid }}" \
+              "http://10.0.7.146"
+            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
+              -F "file=@./SignOutput/${{ env.filename }}.msi" \
+              -F "uuid=${{ env.uuid }}" \
+              "http://10.0.7.146" || true
+          else
+            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
+              -F "file=@./SignOutput/${{ env.filename }}.exe" \
+              "${{ env.apiServer }}/api/save_custom_client"
+            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
+              -F "file=@./SignOutput/${{ env.filename }}.msi" \
+              "${{ env.apiServer }}/api/save_custom_client" || true
+          fi
+
+
+  cleanup:
+    needs: [build-for-windows-flutter, deliver-to-local-server]
     runs-on: self-hosted
     continue-on-error: true
     if: always()
