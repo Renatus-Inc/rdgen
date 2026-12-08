@@ -849,8 +849,8 @@ jobs:
         shell: powershell
         run: |
           if ("${{ env.rdgen }}" -eq "true") {
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" "http://10.0.7.146"
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" "http://10.0.7.146"
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:21114"
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:21114"
           } else {
             curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" "${{ env.apiServer }}/api/save_custom_client"
             curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" "${{ env.apiServer }}/api/save_custom_client"
