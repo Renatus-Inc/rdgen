@@ -822,6 +822,9 @@ jobs:
   deliver-to-local-server:
     needs: [build-for-windows-flutter]
     runs-on: self-hosted
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
