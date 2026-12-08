@@ -848,17 +848,10 @@ jobs:
       - name: Push Client to Local Server
         shell: powershell
         run: |
-          if ("${{ env.rdgen }}" -eq "true") {
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:8000"
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:8000"
-            curl.exe -f -X POST -H "Content-Type: application/json" -d "{`"uuid`":`"${{ env.uuid }}`",`"status`":`"completed`"}" "$base/updategh"
-          } 
-          else {
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" "${{ env.apiServer }}/api/save_custom_client"
-            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" "${{ env.apiServer }}/api/save_custom_client"
-          }
+          curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:8000"
+          curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" "http://10.0.7.146:8000"
+          curl.exe -X POST -H "Content-Type: application/json" -d "{`"uuid`":`"${{ env.uuid }}`",`"status`":`"completed`"}" "http://10.0.7.146:8000"
  
-
   cleanup:
     needs: [build-for-windows-flutter, deliver-to-local-server]
     runs-on: self-hosted
