@@ -846,25 +846,15 @@ jobs:
           path: ./SignOutput
 
       - name: Push Client to Local Server
-        shell: bash
+        shell: powershell
         run: |
-          if [ "${{ env.rdgen }}" == "true" ]; then
-            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
-              -F "file=@./SignOutput/${{ env.filename }}.exe" \
-              -F "uuid=${{ env.uuid }}" \
-              "http://10.0.7.146"
-            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
-              -F "file=@./SignOutput/${{ env.filename }}.msi" \
-              -F "uuid=${{ env.uuid }}" \
-              "http://10.0.7.146" || true
-          else
-            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
-              -F "file=@./SignOutput/${{ env.filename }}.exe" \
-              "${{ env.apiServer }}/api/save_custom_client"
-            curl -f -X POST -H "Authorization: Bearer ${{ env.token }}" \
-              -F "file=@./SignOutput/${{ env.filename }}.msi" \
-              "${{ env.apiServer }}/api/save_custom_client" || true
-          fi
+          if ("${{ env.rdgen }}" -eq "true") {
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" -F "uuid=${{ env.uuid }}" "http://10.0.7"
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" -F "uuid=${{ env.uuid }}" "http://10.0.7"
+          } else {
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.exe" "${{ env.apiServer }}/api/save_custom_client"
+            curl.exe -f -X POST -H "Authorization: Bearer ${{ env.token }}" -F "file=@./SignOutput/${{ env.filename }}.msi" "${{ env.apiServer }}/api/save_custom_client"
+          }
 
 
   cleanup:
